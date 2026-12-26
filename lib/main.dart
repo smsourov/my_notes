@@ -1,6 +1,10 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'firebase_options.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const MyApp());
 }
 
@@ -28,7 +32,7 @@ class MyApp extends StatelessWidget {
         //
         // This works for code too, not just values: Most code changes can be
         // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: .fromSeed(seedColor: Colors.blue),
         useMaterial3: false,
       ),
       home: const MyHomePage(title: 'Flutter Demo Home Page'),
@@ -55,18 +59,25 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+  // TextEditingController is needed to get the input text
+  late final TextEditingController _email; // Use 'late' to assure the compiler that the variable will be used
+  late final TextEditingController _password; // once it is assigned with some value in the future
 
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
+  // Initialize state
+  @override
+  void initState() {
+    _email = TextEditingController();
+    _password = TextEditingController();
+    super.initState();
   }
+
+  // Dispose state
+  @override
+    void dispose() {
+      _email.dispose();
+      _password.dispose();
+      super.dispose();
+    }
 
   @override
   Widget build(BuildContext context) {
@@ -76,47 +87,51 @@ class _MyHomePageState extends State<MyHomePage> {
     // The Flutter framework has been optimized to make rerunning build methods
     // fast, so that you can just rebuild anything that needs updating rather
     // than having to individually change instances of widgets.
+
     return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
+      appBar: AppBar(title: Text('Register')),
+      body: FutureBuilder( // A class to initialize the firebase before anything is shown
+        future: Firebase.initializeApp( // must initialize the app // A mandatory parameter
+          options: DefaultFirebaseOptions.currentPlatform, // taken from the generated template
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+        builder: (context, snapshot) {
+          switch (snapshot.connectionState) { // Define behavior according to connection state
+            case ConnectionState.done:
+              // TODO: Handle this case.
+              return Column( // Once the future is successfully built, return the column
+                children: [
+                  TextField(
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    keyboardType: TextInputType.emailAddress, // The input field is an email address type.
+                    controller: _email, // Define which TextEditingController variable to use for the field
+                    decoration: InputDecoration(
+                      hint: Text('Enter your email'), // The hint inside the text field
+                    ),
+                  ),
+                  TextField(
+                    obscureText: true, // Password should not be seen
+                    obscuringCharacter: '⬛', // Show black boxes instead of dots
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    controller: _password,
+                    decoration: InputDecoration(
+                      hint: Text('Enter your password'),
+                    ),
+                  ),
+                  TextButton(onPressed: () async { // async is needed as 'await' was used.
+                    final email = _email.text;
+                    final password = _password.text;
+                    final userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(email: email, password: password); // createUserWithEmailAndPassword is a future type, await is needed
+                    print(userCredential); // See the credentials
+                  }, child: Text('Register now')),
+                ],
+              );
+              default: // Show loading text until successful connection
+                return Text('Loading...');
+          }
+
+        },
       ),
     );
   }

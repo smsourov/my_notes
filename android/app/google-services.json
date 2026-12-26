@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "463595339596",
+    "project_id": "tutorial-my-notes",
+    "storage_bucket": "tutorial-my-notes.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:463595339596:android:990c61adc5a73608c059e9",
+        "android_client_info": {
+          "package_name": "com.example.my_notes"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAO68ijLkWlSRoJVdzsvdCqqgb-qglhR84"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
