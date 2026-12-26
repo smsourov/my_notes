@@ -5,7 +5,7 @@ import 'firebase_options.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const MyApp());
+  runApp(const RegisterViewState());
 }
 
 class MyApp extends StatelessWidget {
@@ -32,16 +32,31 @@ class MyApp extends StatelessWidget {
         //
         // This works for code too, not just values: Most code changes can be
         // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.blue),
+        // colorScheme: .fromSeed(seedColor: Colors.blue),
+        primarySwatch: Colors.blue,
         useMaterial3: false,
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      home: const LoginView(title: 'Flutter Demo Home Page'),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+class RegisterViewState extends StatefulWidget {
+  const new({super.key});
+
+  @override
+  State<RegisterViewState> createState() => _RegisterViewStateState();
+}
+
+class _RegisterViewStateState extends State<RegisterViewState> {
+  @override
+  Widget build(BuildContext context) {
+    return Container();
+  }
+}
+
+class LoginView extends StatefulWidget {
+  const LoginView({super.key, required this.title});
 
   // This widget is the home page of your application. It is stateful, meaning
   // that it has a State object (defined below) that contains fields that affect
@@ -55,10 +70,10 @@ class MyHomePage extends StatefulWidget {
   final String title;
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<LoginView> createState() => _LoginViewState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
+class _LoginViewState extends State<LoginView> {
   // TextEditingController is needed to get the input text
   late final TextEditingController _email; // Use 'late' to assure the compiler that the variable will be used
   late final TextEditingController _password; // once it is assigned with some value in the future
