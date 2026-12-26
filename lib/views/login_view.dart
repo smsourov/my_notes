@@ -84,7 +84,7 @@ class _LoginViewState extends State<LoginView> {
                           email: email,
                           password: password,
                         ); // createUserWithEmailAndPassword is a future type, await is needed
-                        print(userCredential);
+                        print(userCredential); // See the credentials
                       } on FirebaseAuthException catch (e) {
                         if (e.code == 'user-not-found') {
                           print('User not found');
@@ -98,7 +98,6 @@ class _LoginViewState extends State<LoginView> {
                         print('Something bad happened.');
                         print(e.code);
                       }
-// See the credentials
                     },
                     child: Text('Login'),
                   ),
