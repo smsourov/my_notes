@@ -83,7 +83,7 @@ class _LoginViewState extends State<LoginView> {
                             .signInWithEmailAndPassword(
                           email: email,
                           password: password,
-                        ); // createUserWithEmailAndPassword is a future type, await is needed
+                        ); // signInWithEmailAndPassword is a future type, await is needed
                         print(userCredential); // See the credentials
                       } on FirebaseAuthException catch (e) {
                         if (e.code == 'user-not-found') {
