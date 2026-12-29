@@ -36,78 +36,59 @@ class _LoginViewState extends State<LoginView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Login')),
-      body: FutureBuilder(
-        // A class to initialize the firebase before anything is shown
-        future: Firebase.initializeApp(
-          // must initialize the app // A mandatory parameter
-          options: DefaultFirebaseOptions
-              .currentPlatform, // taken from the generated template
+    return Column(
+      // Once the future is successfully built, return the column
+      children: [
+        TextField(
+          enableSuggestions: false,
+          autocorrect: false,
+          keyboardType: TextInputType.emailAddress, // The input field is an email address type.
+          controller: _email, // Define which TextEditingController variable to use for the field
+          decoration: InputDecoration(
+            hint: Text(
+              'Enter your email',
+            ), // The hint inside the text field
+          ),
         ),
-        builder: (context, snapshot) {
-          switch (snapshot.connectionState) {
-          // Define behavior according to connection state
-            case ConnectionState.done:
-              return Column(
-                // Once the future is successfully built, return the column
-                children: [
-                  TextField(
-                    enableSuggestions: false,
-                    autocorrect: false,
-                    keyboardType: TextInputType.emailAddress, // The input field is an email address type.
-                    controller: _email, // Define which TextEditingController variable to use for the field
-                    decoration: InputDecoration(
-                      hint: Text(
-                        'Enter your email',
-                      ), // The hint inside the text field
-                    ),
-                  ),
-                  TextField(
-                    obscureText: true, // Password should not be seen
-                    obscuringCharacter: '⬛', // Show black boxes instead of dots
-                    enableSuggestions: false,
-                    autocorrect: false,
-                    controller: _password,
-                    decoration: InputDecoration(
-                      hint: Text('Enter your password'),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () async {
-                      // async is needed as 'await' was used.
-                      final email = _email.text;
-                      final password = _password.text;
-                      try {
-                        final userCredential = await FirebaseAuth.instance
-                            .signInWithEmailAndPassword(
-                          email: email,
-                          password: password,
-                        ); // signInWithEmailAndPassword is a future type, await is needed
-                        print(userCredential); // See the credentials
-                      } on FirebaseAuthException catch (e) {
-                        if (e.code == 'user-not-found') {
-                          print('User not found');
-                        }
-                        else if (e.code == 'wrong-password') {
-                          print('Wrong password');
-                        }
-                        else {
-                          print('SOMETHING ELSE HAPPENED');
-                        }
-                        print('Something bad happened.');
-                        print(e.code);
-                      }
-                    },
-                    child: Text('Login'),
-                  ),
-                ],
-              );
-            default: // Show loading text until successful connection
-              return Text('Loading...');
-          }
-        },
-      ),
+        TextField(
+          obscureText: true, // Password should not be seen
+          obscuringCharacter: '⬛', // Show black boxes instead of dots
+          enableSuggestions: false,
+          autocorrect: false,
+          controller: _password,
+          decoration: InputDecoration(
+            hint: Text('Enter your password'),
+          ),
+        ),
+        TextButton(
+          onPressed: () async {
+            // async is needed as 'await' was used.
+            final email = _email.text;
+            final password = _password.text;
+            try {
+              final userCredential = await FirebaseAuth.instance
+                  .signInWithEmailAndPassword(
+                email: email,
+                password: password,
+              ); // signInWithEmailAndPassword is a future type, await is needed
+              print(userCredential); // See the credentials
+            } on FirebaseAuthException catch (e) {
+              if (e.code == 'user-not-found') {
+                print('User not found');
+              }
+              else if (e.code == 'wrong-password') {
+                print('Wrong password');
+              }
+              else {
+                print('SOMETHING ELSE HAPPENED');
+              }
+              print('Something bad happened.');
+              print(e.code);
+            }
+          },
+          child: Text('Login'),
+        ),
+      ],
     );
   }
 }

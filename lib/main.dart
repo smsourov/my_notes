@@ -37,14 +37,13 @@ class HomePage extends StatelessWidget {
           switch (snapshot.connectionState) {
             // Define behavior according to connection state
             case ConnectionState.done:
-              final user = FirebaseAuth.instance.currentUser;
-              if (user?.emailVerified ?? false) {
-              } else {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => (VerifyEmailView())),
-                );
-              }
-              return Text('Done');
+            //   final user = FirebaseAuth.instance.currentUser;
+            //   if (user?.emailVerified ?? false) {
+            //   } else {
+            //     return VerifyEmailView();
+            //   }
+            //   return Text('Done');
+              return LoginView();
             default: // Show loading text until successful connection
               return Text('Loading...');
           }
@@ -64,38 +63,35 @@ class VerifyEmailView extends StatefulWidget {
 class _VerifyEmailViewState extends State<VerifyEmailView> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Verify email')),
-      body: Column(
-        children: [
-          Text('Please verify email address'),
-          TextButton(
-            onPressed: () async {
-              // Taken from ChatGPT for debugging
-              // It seems Firebase has blocked the windows device
-              try {
-                final user = FirebaseAuth.instance.currentUser;
-                if (user == null) {
-                  debugPrint('No authenticated user found.');
-                  return;
-                }
-
-                debugPrint('Sending verification email to: ${user.email}');
-
-                await user.sendEmailVerification();
-
-                debugPrint('Firebase accepted the verification email request.');
-              } on FirebaseAuthException catch (e) {
-                debugPrint('Firebase Auth Error: ${e.code}');
-                debugPrint('Message: ${e.message}');
-              } catch (e) {
-                debugPrint('Unexpected error: $e');
+    return Column(
+      children: [
+        Text('Please verify email address'),
+        TextButton(
+          onPressed: () async {
+            // Taken from ChatGPT for debugging
+            // It seems Firebase has blocked the windows device
+            try {
+              final user = FirebaseAuth.instance.currentUser;
+              if (user == null) {
+                debugPrint('No authenticated user found.');
+                return;
               }
-            },
-            child: Text('Send email verification'),
-          ),
-        ],
-      ),
+
+              debugPrint('Sending verification email to: ${user.email}');
+
+              await user.sendEmailVerification();
+
+              debugPrint('Firebase accepted the verification email request.');
+            } on FirebaseAuthException catch (e) {
+              debugPrint('Firebase Auth Error: ${e.code}');
+              debugPrint('Message: ${e.message}');
+            } catch (e) {
+              debugPrint('Unexpected error: $e');
+            }
+          },
+          child: Text('Send email verification'),
+        ),
+      ],
     );
   }
 }
