@@ -3,6 +3,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_notes/firebase_options.dart';
 import 'package:my_notes/views/login_view.dart';
+import 'package:my_notes/views/register_view.dart';
+import 'package:my_notes/views/verify_email_view.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,6 +17,10 @@ void main() {
         primarySwatch: Colors.blue,
       ),
       home: const HomePage(),
+      routes: {
+        '/login/': (context) => LoginView(),
+        '/register/': (context) => RegisterView(),
+      },
     ),
   );
 }
@@ -24,74 +30,32 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Home')),
-      body: FutureBuilder(
-        // A class to initialize the firebase before anything is shown
-        future: Firebase.initializeApp(
-          // must initialize the app // A mandatory parameter
-          options: DefaultFirebaseOptions
-              .currentPlatform, // taken from the generated template
-        ),
-        builder: (context, snapshot) {
-          switch (snapshot.connectionState) {
-            // Define behavior according to connection state
-            case ConnectionState.done:
-            //   final user = FirebaseAuth.instance.currentUser;
-            //   if (user?.emailVerified ?? false) {
-            //   } else {
-            //     return VerifyEmailView();
-            //   }
-            //   return Text('Done');
-              return LoginView();
-            default: // Show loading text until successful connection
-              return Text('Loading...');
-          }
-        },
+    return FutureBuilder(
+      // A class to initialize the firebase before anything is shown
+      future: Firebase.initializeApp(
+        // must initialize the app // A mandatory parameter
+        options: DefaultFirebaseOptions
+            .currentPlatform, // taken from the generated template
       ),
-    );
-  }
-}
-
-class VerifyEmailView extends StatefulWidget {
-  const new({super.key});
-
-  @override
-  State<VerifyEmailView> createState() => _VerifyEmailViewState();
-}
-
-class _VerifyEmailViewState extends State<VerifyEmailView> {
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text('Please verify email address'),
-        TextButton(
-          onPressed: () async {
-            // Taken from ChatGPT for debugging
-            // It seems Firebase has blocked the windows device
-            try {
-              final user = FirebaseAuth.instance.currentUser;
-              if (user == null) {
-                debugPrint('No authenticated user found.');
-                return;
+      builder: (context, snapshot) {
+        switch (snapshot.connectionState) {
+          // Define behavior according to connection state
+          case ConnectionState.done:
+            final user = FirebaseAuth.instance.currentUser;
+            if (user != null) {
+              if (user.emailVerified) {
+                print('Email is verified');
+              } else {
+                return VerifyEmailView();
               }
-
-              debugPrint('Sending verification email to: ${user.email}');
-
-              await user.sendEmailVerification();
-
-              debugPrint('Firebase accepted the verification email request.');
-            } on FirebaseAuthException catch (e) {
-              debugPrint('Firebase Auth Error: ${e.code}');
-              debugPrint('Message: ${e.message}');
-            } catch (e) {
-              debugPrint('Unexpected error: $e');
+            } else {
+              return LoginView();
             }
-          },
-          child: Text('Send email verification'),
-        ),
-      ],
+            return Text('Done');
+          default: // Show loading text until successful connection
+            return Text('Loading...');
+        }
+      },
     );
   }
 }
